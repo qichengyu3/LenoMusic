@@ -2,7 +2,16 @@
 
 多音源的音乐搜索、**边下边播**与下载工具。Windows / Linux 都是**单文件**，双击即用，不需要安装运行时。
 
-> **界面改版（2026-12-24）**：本仓库基于上游 [cheng8214/LenoMusic](https://github.com/cheng8214/LenoMusic) 修改，换成鸿蒙黑体、整体放大字号与控件、重做浅色配色（参考酷狗音乐的视觉风格）。详见 [CHANGELOG.md](CHANGELOG.md)。
+> **界面改版（2026-12-24）**：本仓库基于上游 [cheng8214/LenoMusic](https://github.com/cheng8214/LenoMusic) 修改，换成鸿蒙黑体、整体放大字号与控件、重做浅色配色（参考酷狗音乐的视觉风格）。
+
+## 版本说明
+
+| 版本 | 日期 | 说明 |
+|---|---|---|
+| v0.2.9-ui.1（最新） | 2026-12-24 | 界面改版：字体换成鸿蒙黑体，全局字号与控件放大，浅色主题重做（亮蓝主色 `#1F86FF`，参考酷狗音乐）；下载窗口 / 设置浮层 / 关于页同步放大；修复设置浮层标签被下拉框遮挡。详见 [CHANGELOG.md](CHANGELOG.md) |
+| v0.2.9 | 2026-12-19 | 上游原版（[cheng8214/LenoMusic](https://github.com/cheng8214/LenoMusic/releases/tag/v0.2.9)）：多音源搜索、边下边播、断点续传、歌词、批量改名 |
+
+> 每个版本的详细变更见 [CHANGELOG.md](CHANGELOG.md)；本仓库为上游的界面改版分支，原版权声明与 Apache-2.0 许可保持不变。
 
 ![LenoMusic 截图](docs/screenshot.png)
 
