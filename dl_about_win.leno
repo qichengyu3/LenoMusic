@@ -1,4 +1,5 @@
 // dl_about_win.leno — 「关于」浮层（SDL3）
+// ★ 2026-12-24 界面改版：本文件由 qichengyu3 修改（浮层尺寸/字号/灰字色），Apache-2.0
 //
 // 入口：标题栏右侧那个 ⓘ（`images/about.png` ✓ 见 musicdl_gui 的 `actions`）→ `show_about_overlay(win)` ✓
 // ★ 2026-12-02：从「独立模态窗口」改成**窗口内浮层**（OverlayDialog，与设置同款）。
@@ -50,9 +51,9 @@ const Array[string] DISCLAIMER = [
 ]
 
 // 次要文字色（与主界面同一口径：#5A5A5A 在浅色底上够清楚又不抢主文字 ✓）
-const COLOR_DIM = #5A5A5AFF
+const COLOR_DIM = #64748BFF
 // 分隔线色（与标题栏那条发丝线同色 ⇒ 全应用一个观感 ✓）
-const COLOR_LINE = #D5D8DFFF
+const COLOR_LINE = #E2E8F0FF
 
 // 数组 → 多行文本（Label 认 `\n` ✓ 见 sdl_label 的 wrap/多行那条路 ✓）
 func joinlines(Array[string] ls): string {
@@ -76,7 +77,7 @@ bool gOpen = false
 
 func ensure_overlay(Window parent): OverlayDialog {
     if gDlg is OverlayDialog => d { return d }
-    OverlayDialog d = SDL3.createOverlayDialog({w: 560, h: 440, title: "关于 Leno 音乐下载器", title_size: 14, scrim: 60})
+    OverlayDialog d = SDL3.createOverlayDialog({w: 720, h: 620, title: "关于 Leno 音乐下载器", title_size: 18, scrim: 60})
     d.on_close(func() { gOpen = false })
     parent.addOverlayDialog(d)
     gDlg = d
@@ -94,48 +95,48 @@ export func show_about_overlay(Window parent) {
 }
 
 func build_body(OverlayDialog ov): VBox {
-    int dw = 560
-    int dh = 400
+    int dw = 720
+    int dh = 560
     // ★ 2026-12-02：内容加了「LenoLang 发行信息」后超过卡片高度 ⇒ 正文放 ScrollView（底部关闭按钮固定 ✓）
-    var body = SDL3.createVBox({x: 0, y: 0, w: dw - 4, h: dh, pad_x: 18, pad_y: 10, spacing: 8})
-    ScrollView sv = SDL3.createScrollView({w: dw - 36, h: dh - 60, border: false, bar_w: 8.0,
+    var body = SDL3.createVBox({x: 0, y: 0, w: dw - 4, h: dh, pad_x: 22, pad_y: 14, spacing: 12})
+    ScrollView sv = SDL3.createScrollView({w: dw - 44, h: dh - 72, border: false, bar_w: 8.0,
                                            bg_color: #00000000})
-    var root = SDL3.createVBox({x: 0, y: 0, w: dw - 52, h: 1, pad_x: 4, pad_y: 0, spacing: 8})
+    var root = SDL3.createVBox({x: 0, y: 0, w: dw - 64, h: 1, pad_x: 4, pad_y: 0, spacing: 12})
 
-    float innerW = _float(dw - 56)       // 正文折行宽度（滚动条 8 + 两侧 pad ✓）
+    float innerW = _float(dw - 68)       // 正文折行宽度（滚动条 8 + 两侧 pad ✓）
 
     // ---- ① 头部：图标 + 名称 + 版本（图标与两行文字**同一行**、交叉轴居中 ✓）----
-    var head = SDL3.createHBox({h: 46, pad_x: 0, pad_y: 0, spacing: 12})
-    head.add(SDL3.createImageView({w: 44, h: 44, image_path: appicon()}),
-             {grow: 0, shrink: 0, basis: 44, align: 1})
-    var htext = SDL3.createVBox({pad_x: 0, pad_y: 0, spacing: 2})
-    htext.add(SDL3.createLabel({text: "Leno 音乐下载器", font_size: 18}), {grow: 0, shrink: 0, align: 0})
+    var head = SDL3.createHBox({h: 64, pad_x: 0, pad_y: 0, spacing: 14})
+    head.add(SDL3.createImageView({w: 52, h: 52, image_path: appicon()}),
+             {grow: 0, shrink: 0, basis: 52, align: 1})
+    var htext = SDL3.createVBox({pad_x: 0, pad_y: 0, spacing: 3})
+    htext.add(SDL3.createLabel({text: "Leno 音乐下载器", font_size: 26}), {grow: 0, shrink: 0, align: 0})
     htext.add(SDL3.createLabel({text: "v" + APP_VERSION + " · Apache-2.0 许可 · 搜索 / 试听 / 下载 / 播放（GUI 与 CLI 共用同一套引擎）",
-                                font_size: 11, text_color: COLOR_DIM, wrap: true, wrap_w: innerW - 56.0}),
+                                font_size: 15, text_color: COLOR_DIM, wrap: true, wrap_w: innerW - 66.0}),
               {grow: 0, shrink: 0, align: 0})
     head.add(htext, {grow: 1, shrink: 1, align: 1})
     root.add(head, {grow: 0, shrink: 0, align: 3})
 
     // ---- ② 致谢 ----
     root.add(SDL3.createSeparator({w: 100, color: COLOR_LINE}), {grow: 0, shrink: 0, align: 3})
-    root.add(SDL3.createLabel({text: "致谢（这份工具的每一块都不是凭空来的）", font_size: 13}),
+    root.add(SDL3.createLabel({text: "致谢（这份工具的每一块都不是凭空来的）", font_size: 17}),
              {grow: 0, shrink: 0, align: 0})
-    root.add(SDL3.createLabel({text: joinlines(CREDITS), font_size: 12, text_color: COLOR_DIM,
+    root.add(SDL3.createLabel({text: joinlines(CREDITS), font_size: 16, text_color: COLOR_DIM,
                                wrap: true, wrap_w: innerW}),
              {grow: 0, shrink: 0, align: 0})
 
     // ---- ③ 免责声明 ----
     root.add(SDL3.createSeparator({w: 100, color: COLOR_LINE}), {grow: 0, shrink: 0, align: 3})
-    root.add(SDL3.createLabel({text: "免责声明", font_size: 13}), {grow: 0, shrink: 0, align: 0})
-    root.add(SDL3.createLabel({text: joinlines(DISCLAIMER), font_size: 12, text_color: COLOR_DIM,
+    root.add(SDL3.createLabel({text: "免责声明", font_size: 17}), {grow: 0, shrink: 0, align: 0})
+    root.add(SDL3.createLabel({text: joinlines(DISCLAIMER), font_size: 16, text_color: COLOR_DIM,
                                wrap: true, wrap_w: innerW}),
              {grow: 0, shrink: 0, align: 0})
 
     // ---- ④ 开发环境：LenoLang 最新发行版（★ 2026-12-02）----
     root.add(SDL3.createSeparator({w: 100, color: COLOR_LINE}), {grow: 0, shrink: 0, align: 3})
-    root.add(SDL3.createLabel({text: "开发环境 · LenoLang v" + LANG_VERSION + " 已发布", font_size: 13}),
+    root.add(SDL3.createLabel({text: "开发环境 · LenoLang v" + LANG_VERSION + " 已发布", font_size: 17}),
              {grow: 0, shrink: 0, align: 0})
-    root.add(SDL3.createLabel({text: joinlines(LANG_NOTES), font_size: 12, text_color: COLOR_DIM,
+    root.add(SDL3.createLabel({text: joinlines(LANG_NOTES), font_size: 16, text_color: COLOR_DIM,
                                wrap: true, wrap_w: innerW}),
              {grow: 0, shrink: 0, align: 0})
     root.add(link("官网下载页（s4.v100.vip:19416/download.html）", LANG_URL_SITE),
@@ -143,12 +144,12 @@ func build_body(OverlayDialog ov): VBox {
     root.add(link("Windows x64 直链（15.46 MB）", LANG_URL_ZIP), {grow: 0, shrink: 0, align: 0})
     root.add(link("Gitee 发行页", LANG_URL_GITEE), {grow: 0, shrink: 0, align: 0})
     root.add(link("GitHub 发行页", LANG_URL_GITHUB), {grow: 0, shrink: 0, align: 0})
-    root.add(SDL3.createLabel({text: "（链接点击后用系统默认浏览器打开 ✓）", font_size: 11, text_color: COLOR_DIM}),
+    root.add(SDL3.createLabel({text: "（链接点击后用系统默认浏览器打开 ✓）", font_size: 15, text_color: COLOR_DIM}),
              {grow: 0, shrink: 0, align: 0})
 
     // ---- ⑤ 按钮行：固定在最下面（正文滚动，按钮不动 ✓）----
-    var closeBtn = SDL3.createButton({w: 100, h: 32, text: "关闭", type: "primary", font_size: 13})
-    var btnRow = SDL3.dialogButtonRow([closeBtn], 10)
+    var closeBtn = SDL3.createButton({w: 126, h: 44, text: "关闭", type: "primary", font_size: 17, radius: 10})
+    var btnRow = SDL3.dialogButtonRow([closeBtn], 12)
     closeBtn.on_click(func() { ov.close() })
     sv.set_content(root)
     body.add(sv, {grow: 1, shrink: 1, align: 3})
@@ -158,7 +159,7 @@ func build_body(OverlayDialog ov): VBox {
 
 // 一个可点的外链（LinkButton 的 url 只用于显示/记录 ⇒ 必须自己绑 on_click ✓ 见 Aria ui_kit.link）
 func link(string text, string url): LinkButton {
-    LinkButton lk = SDL3.createLinkButton({text: text, url: url, font_size: 12,
+    LinkButton lk = SDL3.createLinkButton({text: text, url: url, font_size: 16,
                                            underline: true, tip: "点击在浏览器中打开：" + url})
     lk.on_click(func() { Sys.openWith(url) })
     return lk

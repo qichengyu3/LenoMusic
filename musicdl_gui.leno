@@ -1,4 +1,5 @@
 // musicdl_gui.leno — 音乐下载器（GUI 版）
+// ★ 2026-12-24 界面改版：本文件由 qichengyu3 修改（主题/字体/字号/标题栏/布局），Apache-2.0
 //
 // 与 CLI 版（musicdl.leno）共用同一套"引擎"：网络/取直链/落盘在 dl_engine.leno
 //   · dl_engine 复用 kuwo_core.leno（CLI 同款）+ kuwo_des.leno（官方接口 DES 加密）
@@ -841,7 +842,7 @@ struct MusicDlApp {
         }
         if dlShot != "" { print("[musicdl] 图标目录（自检）：" + imgDir + "\n") }
         titleBar = SDL3.createTitleBar({
-            title: "Leno 音乐下载器", h: 32, font_size: 14,
+            title: "Leno 音乐下载器", h: 38, font_size: 17,
             // ★ 标题前的应用图标（2026-10-07 新增）：只有文字时标题前面空一块、观感差 ✗
             //   与文字**整体**居中/左对齐，尺寸比窗口按钮图标略大一点（18 vs 16 ✓）
             title_icon: iconApp, title_icon_size: 18,
@@ -851,17 +852,12 @@ struct MusicDlApp {
             //   ⚠ 用浅灰（#E8E8EE，浅色主题的 bgAlt）而不是纯白：白条**比页面还亮**，反而"浮"起来 ✗；
             //     浅灰正好比页面(#F0F0F5)深一档 ⇒ 一条明确的"工具条"，也是 Win11/macOS 的做法 ✓
             //   ⚠ 各键都是**框架现成的入口**（见 sdl_titlebar 的 _opts_keys ✓）
-            bg_color: #E8E8EEFF,
-            text_color: #1E1E28FF,          // 浅色主题的主文字色（与页面同源 ✓）
-            //   ⚠ `icon_color` **只管矢量图标**（窗口三键 + 内置矢量动作）——图片图标是按原色画的 ✗
-            //     （实测：download.png/setting.png 是**纯白** glyph，放浅色栏上直接"消失" ✗）
-            //     ⇒ 两个动作按钮改用**内置矢量名**（"download"/"settings"）⇒ 跟着这个色走、永不会白 ✓
-            icon_color: #3C414BFF,          // 深灰而不纯黑，浅底上更耐看 ✓
-            sep_color: #D5D8DFFF,     // 发丝分隔线（比底色深一档 ⇒ 与页面分开 ✓）
-            hover_color: #D9DBE3FF,         // 悬停：再深一档灰 ✓
-            //   关闭键悬停：用**浅红**而不是深红 —— 图标色是深的，压在深红上会糊成一片 ✗
-            //   （框架的关闭图标不随悬停换色 ⇒ 浅红底 + 深 ✕ 才看得清 ✓）
-            close_hover_color: #FDE7E9FF,
+            bg_color: #FFFFFFFF,
+            text_color: #0F172AFF,          // 新主题主文字色（slate-900）
+            icon_color: #475569FF,          // slate-600 深灰
+            sep_color: #E2E8F0FF,     // 发丝分隔线
+            hover_color: #F1F5F9FF,         // 悬停：浅石板灰
+            close_hover_color: #FEE2E2FF,
             actions: [
                 {id: "download", icon: "download", tip: "下载勾选的歌（打开下载窗口；已开着就切到前台）"},
                 {id: "settings", icon: "settings", tip: "设置：并行下载线程数、默认是否带歌词"},
@@ -879,17 +875,17 @@ struct MusicDlApp {
         win.add(titleBar)
         float titleH = titleBar.get_h()
 
-        var root = SDL3.createVBox({pad_x: 12, pad_y: 10, spacing: 8})
+        var root = SDL3.createVBox({pad_x: 20, pad_y: 14, spacing: 12})
 
         // ---- 搜索页：整页在 search_page.leno ✓ 这里只"建页 + 套初值 + 摆四行一表 + 接线" ----
         //   ★ 2026-12-18：榜单页退役后**搜索页直接铺满内容区**（不再有侧栏按钮与 TabControl）
         //     （窗口缩放时页里跟着重排 ✓ 不用一行绝对坐标；做法照数据看板 dashboard.leno ✓）
         //   ⚠ `spacing` 别给 0：三行控件行的高（34/30/32）里控件自己就占了 32/30/32 ⇒ 行间只剩
         //     2~4px、"操作行 → 表格"更是**只有 1px**（实测 ✓ 表格像贴在按钮上 ✗）⇒ 统一给 6 ✓
-        var page0 = SDL3.createVBox({pad_x: 0, pad_y: 0, spacing: 6})
+        var page0 = SDL3.createVBox({pad_x: 0, pad_y: 0, spacing: 12})
         //   `lyricBox`（"同时下载歌词"）由**本文件**建：它是"要记住的设置项"那一族 ✓ 且搜索页要把它
         //     摆进操作行 ⇒ **必须赶在建页之前**建好（当参数交过去 ✓）
-        lyricBox = SDL3.createCheckBox({text: "同时下载歌词", checked: cfg.lyric, font_size: 13})
+        lyricBox = SDL3.createCheckBox({text: "同时下载歌词", checked: cfg.lyric, font_size: 16})
         //   `busyBar`（"忙"指示）也由本文件建（下载进度共用 ✓）—— ⚠ 同样**必须赶在建页之前** ✗✗
         //     2026-10-11 踩过：先 create_search_page、之后才建 busyBar ⇒ 页里拿的是**当时那个空对象**，
         //     `set_value` 写进去谁也不画 ⇒ 用户看到的就是"**搜索进度没有**"✗（搜索/下载两条都哑了 ✓）
@@ -928,20 +924,20 @@ struct MusicDlApp {
             page0.add(spg0.make_search_row(), {grow: 0, shrink: 0, align: 3})
             //   ⚠ 源行是**交叉**的：本页的复选框在前、宿主的"输出目录 + 选择目录"在后 ✓
             //     （所以页只把复选框"追加"进这一行 ⇒ 视觉与拆分前一模一样 ✓）
-            var row2 = SDL3.createHBox({h: 30, pad_x: 0, pad_y: 0, spacing: 10})
-            row2.add(SDL3.createLabel({text: "音源：", font_size: 13}), {grow: 0, shrink: 0, align: 1})
+            var row2 = SDL3.createHBox({h: 46, pad_x: 0, pad_y: 0, spacing: 12})
+            row2.add(SDL3.createLabel({text: "音源：", font_size: 17}), {grow: 0, shrink: 0, align: 1})
             spg0.build_sources_into(row2)
             // ★ 弹性空隙放在这里 ⇒「输出目录 + 路径 + 选择目录」整组被推到**行右侧**、
             //   贴着"选择目录"按钮（原来空隙在路径标签上，把它顶到了复选框旁边 ✗）
             row2.add(SDL3.createLabel({text: ""}), {grow: 1, shrink: 0, align: 1})
-            row2.add(SDL3.createLabel({text: "输出目录：", font_size: 13}), {grow: 0, shrink: 0, align: 1})
-            dirLbl = SDL3.createLabel({text: outdir, font_size: 12, truncate: 1, max_w: 320.0})
+            row2.add(SDL3.createLabel({text: "输出目录：", font_size: 17}), {grow: 0, shrink: 0, align: 1})
+            dirLbl = SDL3.createLabel({text: outdir, font_size: 16, truncate: 1, max_w: 360.0})
             dirLbl.set_tip(outdir)
             // grow:0（不再抢剩余空间） + shrink:1（窗口变窄时由它让位 ⇒ 配合 max_w 走省略号）
             row2.add(dirLbl, {grow: 0, shrink: 1, align: 1})
-            dirBtn = SDL3.createButton({w: 88, h: 28, text: "选择目录", font_size: 13})
+            dirBtn = SDL3.createButton({w: 116, h: 42, text: "选择目录", font_size: 17, radius: 10})
             dirBtn.on_click(func() { onPickDir() })
-            row2.add(dirBtn, {grow: 0, shrink: 0, basis: 88, align: 3})
+            row2.add(dirBtn, {grow: 0, shrink: 0, basis: 116, align: 3})
             page0.add(row2, {grow: 0, shrink: 0, align: 3})
             page0.add(spg0.make_action_row(), {grow: 0, shrink: 0, align: 3})
             // ★ 2026-12-02：筛选行（歌名 / 歌手 / 专辑）—— 在操作行与表格之间，紧跟结果表 ✓
@@ -1057,7 +1053,9 @@ struct MusicDlApp {
         //     判据用文档给的那条（打包指南 §7）：**打包后 `res_dir() != script_dir()`** ✓
         if dirs.res_dir() != dirs.script_dir() { _console(false) }
         SDL3.ttfInit()
-        SDL3.setTheme(SDL3.lightTheme())
+        // ★ 2026-12-24：全套新视觉 —— 刷新浅色主题（更干净的中性底色 + slate 文字 + 现代蓝）并换鸿蒙黑体
+        SDL3.setUiFont(app_font_path())
+        SDL3.setTheme(modern_theme())
         // 读设置（文件不存在 / 坏了 ⇒ 出厂默认 ✓，见 dl_settings.load）——**建窗口之前**读：
         //   ① "默认带歌词"要能直接套到工具栏那个勾选框上（setupUI 之前 ✓ 老口径 ✓）
         //   ② ★ 2026-10-11：**窗口尺寸**也要在这儿定（createWindow 就得给 w/h ✓）
@@ -1078,7 +1076,7 @@ struct MusicDlApp {
             SDL3.ttfQuit()
             return
         }
-        win.setMinSize(780, 460)
+        win.setMinSize(1180, 700)
         // 尺寸**快照**（退出前落盘用 ✓ 见 handleEvent 的 resize 分支）：别在退出时现问窗口 ✗
         winW = w0
         winH = h0
@@ -1776,6 +1774,51 @@ float gPlayLocalPos = 0.0
 float gPlayLocalDur = 0.0
 // 队列显示名（两行同长同序 ✓ 第 2 行的本地路径给 "" ⇒ 播放器走"边下边播"分支 ✓）
 Array[string] gPlayNames = ["A - 自检", "B - 自检"]
+
+// ==================== 新视觉（2026-12-24 界面改版）====================
+// 主题：中性灰白底 + slate 文字 + 现代蓝强调色；表格白/浅灰交替、标题栏纯白
+func modern_theme() {
+    var t = SDL3.lightTheme()
+    t.bg = #F5F7FAFF
+    t.bgAlt = #EDF0F5FF
+    t.bgInput = #FFFFFFFF
+    t.bgHover = #E4EAF3FF
+    t.bgSel = #D5E3FBFF
+    t.bgZebra = #FFFFFFFF
+    t.bgHeader = #EDF1F6FF
+    t.txt = #0F172AFF
+    t.txtInput = #0F172AFF
+    t.txtOnAccent = #FFFFFFFF
+    t.txtDim = #64748BFF
+    t.txtHeader = #334155FF
+    t.accent = #1F86FFFF
+    t.accentFocus = #4DA3FFFF
+    t.accentBright = #1F86FFFF
+    t.border = #DCE2EAFF
+    t.sep = #E4E9F0FF
+    t.sb = #B8C2CFFF
+    t.btnPrimary = #1F86FFFF
+    t.btnDanger = #EF4444FF
+    t.btnSuccess = #16A34AFF
+    t.btnWarning = #F59E0BFF
+    t.btnDark = #475569FF
+    t.tipBg = #FFFFFFFF
+    t.tipTxt = #0F172AFF
+    t.tipBrd = #CBD5E1FF
+    t.toastBg = #0F172AFF
+    t.toastTxt = #F8FAFCFF
+    t.toastBrd = #334155FF
+    return t
+}
+
+// 界面字体：优先随包带的鸿蒙黑体（fonts/），没有就退回系统里装的那份，再没有走框架默认雅黑
+func app_font_path(): string {
+    string p = dirs.join(dirs.join(dirs.res_dir(), "fonts"), "HarmonyOS_Sans_SC_Regular.ttf")
+    if files.exists(p) { return p }
+    string sys = "C:/Windows/Fonts/HarmonyOS_Sans_SC_Regular.ttf"
+    if files.exists(sys) { return sys }
+    return ""
+}
 
 main() {
     var ex = _env("DEXIT")

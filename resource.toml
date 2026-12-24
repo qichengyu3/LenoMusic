@@ -1,4 +1,5 @@
 # resource.toml — 打包资源配置（独立于 leno.toml，没有 leno.toml 也能用 ✓）
+# ★ 2026-12-24 界面改版：本文件由 qichengyu3 修改（resources 增加 fonts/**），Apache-2.0
 #
 # 本应用的资源只有 images/（标题栏那两个动作图标 download.png / setting.png ✓）：
 #   代码里经 `dirs.join(dirs.res_dir(), "images", …)` 取（见 musicdl_gui.setupUI ✓）
@@ -20,5 +21,5 @@
 
 [pack]
 onefile   = true
-resources = ["images/**"]
+resources = ["images/**", "fonts/**"]
 icon      = "app.ico"

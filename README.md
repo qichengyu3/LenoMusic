@@ -2,6 +2,8 @@
 
 多音源的音乐搜索、**边下边播**与下载工具。Windows / Linux 都是**单文件**，双击即用，不需要安装运行时。
 
+> **界面改版（2026-12-24）**：本仓库基于上游 [cheng8214/LenoMusic](https://github.com/cheng8214/LenoMusic) 修改，换成鸿蒙黑体、整体放大字号与控件、重做浅色配色（参考酷狗音乐的视觉风格）。详见 [CHANGELOG.md](CHANGELOG.md)。
+
 ![LenoMusic 截图](docs/screenshot.png)
 
 ## 功能

@@ -1,4 +1,5 @@
 // search_page.leno — 音乐下载器：**搜索页**（主界面页签 0 ✓）
+// ★ 2026-12-24 界面改版：本文件由 qichengyu3 修改（字号/控件尺寸/配色），Apache-2.0
 //
 // ★ 2026-10-11 从 musicdl_gui.leno **整页拧出来**（那份当时 2619 行 ⇒ 还是太厚 ✗）。
 //   搬过来的就是原来的"数据辅助 / 格式过滤 / 搜索两阶段 / 结果表"那一族。
@@ -878,58 +879,58 @@ export struct SearchPage {
     // ==================== 页内四行一表（由宿主按原顺序摆进 page0 ✓）====================
     // ---- ① 搜索行：图标 + 关键词 + 搜索按钮 + 格式 + 每源条数 ----
     func make_search_row(): HBox {
-        var row1 = SDL3.createHBox({h: 34, pad_x: 0, pad_y: 0, spacing: 8})
+        var row1 = SDL3.createHBox({h: 50, pad_x: 0, pad_y: 0, spacing: 12})
         // ★ 搜索框左边的小音符（2026-10-08 ✓）：`images\music.png`
         //   它是**彩色**图（绿色音符 + 透明底 ✓）⇒ 不用 tint ✓；不给 `image_mode` ⇒ 走默认
         //   `MODE_ASPECT_FIT`（保持比例、完整显示 ✓）—— 给了 1（拉伸）就会被拉变形 ✗
-        var logo = SDL3.createImageView({w: 26, h: 26, image_path: rowIcon})
+        var logo = SDL3.createImageView({w: 32, h: 32, image_path: rowIcon})
         logo.set_tip("音乐下载器：搜歌 -> 勾选 -> 下载（下载目录可在下面改）")
-        row1.add(logo, {grow: 0, shrink: 0, basis: 26, align: 1})
+        row1.add(logo, {grow: 0, shrink: 0, basis: 32, align: 1})
         keywordEdit = SDL3.createEdit({
-            text: "", w: 380, h: 32, font_size: 14,
+            text: "", w: 420, h: 44, font_size: 18, radius: 10,
             placeholder: "输入歌名 / 歌手，回车或点「搜索」（如：周杰伦 晴天）"
         })
         keywordEdit.on_enter(func() { on_search() })
         row1.add(keywordEdit, {grow: 1, shrink: 1, align: 3})
-        btnSearch = SDL3.createButton({w: 90, h: 32, text: "搜索", type: "primary", font_size: 14})
+        btnSearch = SDL3.createButton({w: 116, h: 44, text: "搜索", type: "primary", font_size: 18, radius: 10})
         btnSearch.set_tip("按勾选的音源搜索（当前只有酷我可用）")
         btnSearch.on_click(func() { on_search() })
-        row1.add(btnSearch, {grow: 0, shrink: 0, basis: 90, align: 3})
+        row1.add(btnSearch, {grow: 0, shrink: 0, basis: 116, align: 3})
         // ★ 格式下拉框（2026-10-08 ✓）——一次搜回来常混着 flac / mp3 / aac，只想下某种后缀时
         //   不用一行行取消勾选 ✓
         //   · 选项**按搜到的内容生成**（`refresh_fmt_items` ✓ 搜完才填 ✓）
         //   · 只作用于**批量下载**（「下载勾选」「下载选中行」✓）；右键「下载这一首」
         //     是**显式点名单曲** ⇒ 不拦 ✓（拦了就像"点了没反应" ✗）
         //   · 双击（= 播放 ✓）不碰下载 ⇒ 与这里无关 ✓
-        row1.add(SDL3.createLabel({text: "格式", font_size: 13}), {grow: 0, shrink: 0, align: 1})
+        row1.add(SDL3.createLabel({text: "格式", font_size: 17}), {grow: 0, shrink: 0, align: 1})
         fmtBox = SDL3.createComboBox({
-            w: 120, h: 32, font_size: 13, item_h: 26, selected: 0,
+            w: 150, h: 44, font_size: 16, item_h: 38, selected: 0, radius: 10,
             items: ["全部格式"],
             tip: "只下这种后缀的（搜索完成后按搜到的格式列出）"
         })
         fmtBox.on_change(func(int idx) { on_fmt_changed() })
         fmtBox.set_enabled(false)      // 还没搜 ⇒ 只有「全部格式」一项 ⇒ 先灰着（搜完由 refresh_fmt_items 打开 ✓）
-        row1.add(fmtBox, {grow: 0, shrink: 0, basis: 120, align: 3})
+        row1.add(fmtBox, {grow: 0, shrink: 0, basis: 150, align: 3})
         // ★ 2026-10-20（用户要求）：能查看“被隐藏的、没找到直链”的歌 ✓
         showHiddenBox = SDL3.createCheckBox({
-            text: "显示未找到直链", checked: false, font_size: 12,
+            text: "显示未找到直链", checked: false, font_size: 16,
             tip: "勾上后把没拿到完整直链 / 只有试听片段的歌也列出来（下载多半会失败，仅供参考）"
         })
         showHiddenBox.on_change(func(bool v) { on_show_hidden(v) })
         row1.add(showHiddenBox, {grow: 0, shrink: 0, align: 1})
         // ★ 2026-10-22：被隐藏的歌再探一遍（第三方接口偶发失败时很有用 ✓）
-        retryHiddenBtn = SDL3.createButton({w: 84, h: 26, text: "重试隐藏", type: "dark", font_size: 12})
+        retryHiddenBtn = SDL3.createButton({w: 116, h: 38, text: "重试隐藏", type: "dark", font_size: 16, radius: 10})
         retryHiddenBtn.set_tip("把没直链 / 只有试听片段的歌再取一次直链")
         retryHiddenBtn.on_click(func() { start_retry_hidden() })
         retryHiddenBtn.set_enabled(false)
-        row1.add(retryHiddenBtn, {grow: 0, shrink: 0, basis: 84, align: 3})
-        row1.add(SDL3.createLabel({text: "每源条数", font_size: 13}), {grow: 0, shrink: 0, align: 1})
+        row1.add(retryHiddenBtn, {grow: 0, shrink: 0, basis: 116, align: 3})
+        row1.add(SDL3.createLabel({text: "每源条数", font_size: 17}), {grow: 0, shrink: 0, align: 1})
         // ★ 条数记忆（2026-10-08 ✓）：初值取设置里的（读盘时已钳到 LIMIT_MIN..LIMIT_MAX ✓）；
         //   范围也直接引 dl_settings 的常量 ⇒ 控件与钳位**只有一处口径**（不会对不上 ✗）
-        limitSpin = SDL3.createSpinBox({w: 86, h: 32, min: dlset.LIMIT_MIN, max: dlset.LIMIT_MAX, step: 5, value: wantLimit, int_mode: true, font_size: 13})
+        limitSpin = SDL3.createSpinBox({w: 110, h: 44, min: dlset.LIMIT_MIN, max: dlset.LIMIT_MAX, step: 5, value: wantLimit, int_mode: true, font_size: 17})
         limitSpin.set_tip("每个音源最多取多少条（酷我接口的 rn 参数；改了会记住）")
         limitSpin.on_change(func(float v) { notify_dirty() })     // ★ 改了记下来（攒批落盘 ✓）
-        row1.add(limitSpin, {grow: 0, shrink: 0, basis: 86, align: 3})
+        row1.add(limitSpin, {grow: 0, shrink: 0, basis: 110, align: 3})
         return row1
     }
 
@@ -951,7 +952,7 @@ export struct SearchPage {
                 want = false
                 for wantSources to w { if w == id { want = true } }
             }
-            CheckBox box = SDL3.createCheckBox({text: name, checked: want, enabled: avail, font_size: 13, tip: note})
+            CheckBox box = SDL3.createCheckBox({text: name, checked: want, enabled: avail, font_size: 17, tip: note})
             // 勾选变化：落盘记住（点搜索时仍会现取一遍 ⇒ 两不冲突 ✓）
             box.on_change(func(bool v) {
                 stateLbl.set_text("音源勾选已记住（下次启动照旧）")
@@ -968,18 +969,18 @@ export struct SearchPage {
 
     // ---- ③ 操作行：下载勾选 / 下载选中行 / 歌词开关 / 分组（全选·全不选）/ 已选统计 ----
     func make_action_row(): HBox {
-        var row3 = SDL3.createHBox({h: 32, pad_x: 0, pad_y: 0, spacing: 8})
-        dlCheckedBtn = SDL3.createButton({w: 140, h: 30, text: "下载勾选", type: "success", font_size: 13})
+        var row3 = SDL3.createHBox({h: 50, pad_x: 0, pad_y: 0, spacing: 12})
+        dlCheckedBtn = SDL3.createButton({w: 184, h: 44, text: "下载勾选", type: "success", font_size: 17, radius: 10})
         dlCheckedBtn.set_tip("下载列表里勾选的歌曲（默认不勾选，挑几首再下）；一首都没勾也能点 —— 会打开（空的）下载窗口，可看「历史」")
         dlCheckedBtn.on_click(func() { if dlChecked != null { dlChecked() } })
         // ★ 2026-10-10（用户口径）：开局就**可点**（不必等搜索结果）—— 空任务照样把窗口开出来 ✓
         dlCheckedBtn.set_enabled(true)
-        row3.add(dlCheckedBtn, {grow: 0, shrink: 0, basis: 140, align: 3})
-        dlSelBtn = SDL3.createButton({w: 120, h: 30, text: "下载选中行", font_size: 13})
+        row3.add(dlCheckedBtn, {grow: 0, shrink: 0, basis: 184, align: 3})
+        dlSelBtn = SDL3.createButton({w: 164, h: 44, text: "下载选中行", font_size: 17, radius: 10})
         dlSelBtn.set_tip("下载表格里当前选中的行（Ctrl/Shift 可多选）")
         dlSelBtn.on_click(func() { if dlSelected != null { dlSelected() } })
         dlSelBtn.set_enabled(false)
-        row3.add(dlSelBtn, {grow: 0, shrink: 0, basis: 120, align: 3})
+        row3.add(dlSelBtn, {grow: 0, shrink: 0, basis: 164, align: 3})
         // 歌词开关：紧跟在两个下载按钮后面（它是"下载"的选项，语义上属于下载这一组），
         // 后面用一条竖线把"下载动作"与"表格选择"分开，避免三类控件挤成一团（2026-10-07 调整 ✓）
         //   ★ 它由**宿主**建（值来自设置 ✓ 见 run() 里的 lyricBox.set_checked ✓），本页只摆+接线 ✓
@@ -997,20 +998,20 @@ export struct SearchPage {
         //     `get_w()`，而 HBox 的 `w` 默认 **300**（不是内容宽 ✗）⇒ 不给就白占 300-176=124px，
         //     把它后面的「已选 N / M 首」顶到**行中间**（左侧本该 8px，实测 148px ✗）
         //     （176 = padX14 + 全选70 + spacing8 + 全不选70 + padX14 ✓）
-        var selGroup = SDL3.createHBox({w: 176, h: 32, pad_x: 14, pad_y: 0, spacing: 8})
-        selAllBtn = SDL3.createButton({w: 70, h: 30, text: "全选", font_size: 13})
+        var selGroup = SDL3.createHBox({w: 224, h: 50, pad_x: 14, pad_y: 0, spacing: 10})
+        selAllBtn = SDL3.createButton({w: 92, h: 44, text: "全选", font_size: 17, radius: 10})
         selAllBtn.on_click(func() { table.check_all(); update_count(); SDL3.markFrameRedraw() })
-        selGroup.add(selAllBtn, {grow: 0, shrink: 0, basis: 70, align: 3})
-        selNoneBtn = SDL3.createButton({w: 70, h: 30, text: "全不选", font_size: 13})
+        selGroup.add(selAllBtn, {grow: 0, shrink: 0, basis: 92, align: 3})
+        selNoneBtn = SDL3.createButton({w: 92, h: 44, text: "全不选", font_size: 17, radius: 10})
         selNoneBtn.on_click(func() { table.uncheck_all(); update_count(); SDL3.markFrameRedraw() })
-        selGroup.add(selNoneBtn, {grow: 0, shrink: 0, basis: 70, align: 3})
+        selGroup.add(selNoneBtn, {grow: 0, shrink: 0, basis: 92, align: 3})
         row3.add(selGroup, {grow: 0, shrink: 0, align: 3})
         //   ⚠ 这个统计标签**别给 grow:1**（2026-10-09）：grow:1 让它的盒子吃掉整行剩余宽度，
         //     而 Label 的 `align` 是**锚点**语义（`drawX = x`，右对齐会画到盒子左边界去 ✗
         //     见 sdl_label 的"普通绘制"分支）⇒ 盒子一大，文字就**浮在行中间**（实测 x=793，
         //     行尾白留 180px ✗）。改成紧跟「全不选」当一句**说明**：定长时 75px、变长时往右长
         //     （右边本来就是空的 ✓）⇒ 既不浮，也绝不会被裁 ✓
-        countLbl = SDL3.createLabel({text: "已选 0 / 0 首", font_size: 13})
+        countLbl = SDL3.createLabel({text: "已选 0 / 0 首", font_size: 17})
         row3.add(countLbl, {grow: 0, shrink: 1, align: 2})
         return row3
     }
@@ -1019,21 +1020,21 @@ export struct SearchPage {
     //   只看**显示**：输入即过滤；空格分隔多词是 AND；支持 `歌手:xxx` / `专辑:xxx` / `歌名:xxx`
     //   ⚠ 改变筛选**保留已勾选**（按 songs 下标记住再勾回去）——否则打一个字勾选就全清，很难用 ✗
     func make_filter_row(): HBox {
-        var row = SDL3.createHBox({h: 30, pad_x: 0, pad_y: 0, spacing: 8})
-        row.add(SDL3.createLabel({text: "筛选", font_size: 13}), {grow: 0, shrink: 0, align: 1})
-        filterEdit = SDL3.createEdit({w: 320, h: 28, font_size: 12,
+        var row = SDL3.createHBox({h: 48, pad_x: 0, pad_y: 0, spacing: 12})
+        row.add(SDL3.createLabel({text: "筛选", font_size: 17}), {grow: 0, shrink: 0, align: 1})
+        filterEdit = SDL3.createEdit({w: 340, h: 42, font_size: 16, radius: 10,
             placeholder: "输入歌名 / 歌手 / 专辑…",
-            bg_color: #FFFFFFFF, border: true, border_color: #C9CDD6FF,
+            bg_color: #FFFFFFFF, border: true, border_color: #DCE2EAFF,
             tip: "按歌名 / 歌手 / 专辑过滤；空格分隔多个词（都要命中）；可写 歌手:周杰伦、专辑:xxx、歌名:xxx"})
         filterReady = true
         filterEdit.on_change(func() { refill_keep_checks() })
         row.add(filterEdit, {grow: 1, shrink: 1, align: 3})
-        Button clr = SDL3.createButton({w: 72, h: 28, text: "清除筛选", type: "dark", font_size: 12})
+        Button clr = SDL3.createButton({w: 108, h: 42, text: "清除筛选", type: "dark", font_size: 16, radius: 10})
         clr.on_click(func() {
             filterEdit.set_text("")
             refill_keep_checks()
         })
-        row.add(clr, {grow: 0, shrink: 0, basis: 72, align: 3})
+        row.add(clr, {grow: 0, shrink: 0, basis: 108, align: 3})
         return row
     }
 
@@ -1070,21 +1071,21 @@ export struct SearchPage {
             //     的（侧栏 80 那会儿也超 30）⇒ 表现是**最右边「来源」被裁掉半截** ✗（加宽侧栏后更明显）
             //     现在合计 **928 ≤ 931** ⇒ 8 列全可见 ✓（改列宽时请照这个预算来 ✓）
             headers: search_headers(),      // 与 search_keys() 同序（见那两个函数的注释）
-            col_widths: [40.0, 280.0, 140.0, 140.0, 66.0, 66.0, 106.0, 90.0],
+            col_widths: [48.0, 330.0, 165.0, 176.0, 76.0, 76.0, 120.0, 104.0],
             aligns: [1, 0, 0, 0, 1, 1, 2, 1],
             header_aligns: [1, 0, 0, 0, 1, 1, 2, 1],
             check_col: 0,
             // ★ 图标列（2026-10-08 ✓）：框架的 `image_col` = 把该列画成 **[图标 + 文字]** ✓
             //   ⇒ 图标自然落在**歌名前** ✓（列 1 = 歌名；列 0 是勾选列 ✓ 见 check_col ✓）
             //   18px 图标 + 6px 间距：row_h=26 下看着正好，也不挤掉歌名的地方 ✓
-            image_col: 1, image_size: 18, image_gap: 6,
+            image_col: 1, image_size: 22, image_gap: 8,
             // ★ 默认图标（2026-10-08 框架新增 ✓）：每行都用它 ⇒ **不必逐行 set_row_image** ✗
             //   先前必须每次 set_rows 后重贴（`set_rows` 会清 rowImages ✗ 见 fill_table 的历史注释 ✓）
             //   ⇒ 现在一次给、永不掉 ✓
             image_path: rowIcon,
             // ★ 2026-10-20：排序**保留** —— 表格已提供 `source_row(显示行) → 数据行` 映射，
             //   播放/右键/勾选/下载全走这层，不会再"点 A 放 B" ✓（见 search_page 各访问器 ✓）
-            sortable: true, zebra: true, item_h: 26, header_h: 30, font_size: 14,
+            sortable: true, zebra: true, item_h: 42, header_h: 46, font_size: 17,
             multi_select: true,
             empty_text: "还没有结果 —— 输入关键词后回车搜索"
         })
@@ -1100,7 +1101,7 @@ export struct SearchPage {
         // 右键菜单的图标尺寸（★ 2026-10-09 用户提供了一批菜单图标 ✓）：它是**菜单级**设置。
         //   18px：菜单行高 26 ⇒ 默认 16 偏小，18 与行高比例更舒服；
         //   左内边距保持默认 10 + 间距 6 ✓（图标列宽会自动加上去 ✓）
-        table.get_context_menu().set_image_size(18)
+        table.get_context_menu().set_image_size(22)
         // ★ 2026-12-01：菜单图标是**彩色** PNG ⇒ 关掉"跟随文字色"（框架默认乘 txtColor，
         //   浅色主题下会把蓝/红/黄图标全乘成黑块 ✗ 见 sdl_menu 的 iconFollowText 注释）
         table.get_context_menu().set_icon_follow_text(false)
@@ -1109,10 +1110,10 @@ export struct SearchPage {
 
     // ---- ⑤ 状态行（宿主要用它写别的信息 ⇒ 走 status_label() ✓）----
     func make_status_row(): HBox {
-        var statusRow = SDL3.createHBox({h: 24, pad_x: 0, pad_y: 0, spacing: 12})
-        stateLbl = SDL3.createLabel({text: "就绪", font_size: 13})
+        var statusRow = SDL3.createHBox({h: 34, pad_x: 0, pad_y: 0, spacing: 14})
+        stateLbl = SDL3.createLabel({text: "就绪", font_size: 16})
         statusRow.add(stateLbl, {grow: 1, shrink: 1, align: 1})
-        statusRow.add(SDL3.createLabel({text: "双击 = 播放（可边下边播）· 右键 = 更多", font_size: 12}), {grow: 0, shrink: 0, align: 2})
+        statusRow.add(SDL3.createLabel({text: "双击 = 播放（可边下边播）· 右键 = 更多", font_size: 15}), {grow: 0, shrink: 0, align: 2})
         return statusRow
     }
 }
